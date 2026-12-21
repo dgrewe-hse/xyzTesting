@@ -1,0 +1,25 @@
+# Rust calculator: unit tests and clippy on every change in CalculatorRust.
+name: Rust CI
+
+on:
+  push:
+    paths:
+      - "CalculatorRust/**"
+      - ".github/workflows/rust.yml"
+  pull_request:
+    paths:
+      - "CalculatorRust/**"
+      - ".github/workflows/rust.yml"
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: CalculatorRust
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unit tests
+        run: cargo test
+      - name: Lint
+        run: cargo clippy -- -D warnings
