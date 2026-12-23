@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+playwright-report/
+cypress/screenshots/
+cypress/videos/
+__pycache__/
+.pytest_cache/
