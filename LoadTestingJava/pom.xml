@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>de.hse.swt</groupId>
+    <artifactId>load-testing-java</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>Calculator API with Gatling and JMeter load tests</name>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <jackson.version>2.23.1</jackson.version>
+        <junit.version>6.1.3</junit.version>
+        <gatling.version>3.17.0</gatling.version>
+        <gatling-maven-plugin.version>4.23.0</gatling-maven-plugin.version>
+        <jmeter-maven-plugin.version>3.8.0</jmeter-maven-plugin.version>
+    </properties>
+
+    <dependencies>
+        <!-- The API itself: JDK HttpServer + Jackson for JSON -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- Functional API tests (Lab 10.3 style) -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Gatling: simulations live in src/test/java/.../gatling -->
+        <dependency>
+            <groupId>io.gatling.highcharts</groupId>
+            <artifactId>gatling-charts-highcharts</artifactId>
+            <version>${gatling.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+            </plugin>
+
+            <!-- mvn test: runs the JUnit API tests, never the load tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.7.0</version>
+            </plugin>
+
+            <!-- mvn exec:java: starts the API on port 8080 (or -Dport=...) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.8.0</version>
+                <configuration>
+                    <mainClass>de.hse.swt.load.CalculatorApi</mainClass>
+                </configuration>
+            </plugin>
+
+            <!-- mvn gatling:test -Dgatling.simulationClass=de.hse.swt.load.gatling.SmokeSimulation
+                 -D... options (baseUrl, rampSeconds, ...) reach the simulation as system properties -->
+            <plugin>
+                <groupId>io.gatling</groupId>
+                <artifactId>gatling-maven-plugin</artifactId>
+                <version>${gatling-maven-plugin.version}</version>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+          mvn verify -Pjmeter
+          Downloads JMeter, runs src/test/jmeter/*.jmx headless and writes an HTML dashboard to
+          target/jmeter/reports/. Profile values (users, ramp-up, duration) are passed as JMeter
+          properties, see README.md.
+        -->
+        <profile>
+            <id>jmeter</id>
+            <properties>
+                <jmeter.host>localhost</jmeter.host>
+                <jmeter.port>8080</jmeter.port>
+                <jmeter.users>1</jmeter.users>
+                <jmeter.rampup>1</jmeter.rampup>
+                <jmeter.duration>15</jmeter.duration>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.lazerycode.jmeter</groupId>
+                        <artifactId>jmeter-maven-plugin</artifactId>
+                        <version>${jmeter-maven-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>configuration</id>
+                                <goals>
+                                    <goal>configure</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>jmeter-tests</id>
+                                <goals>
+                                    <goal>jmeter</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>jmeter-check-results</id>
+                                <goals>
+                                    <goal>results</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <jmeterVersion>5.6.3</jmeterVersion>
+                            <generateReports>true</generateReports>
+                            <propertiesUser>
+                                <host>${jmeter.host}</host>
+                                <port>${jmeter.port}</port>
+                                <users>${jmeter.users}</users>
+                                <rampup>${jmeter.rampup}</rampup>
+                                <duration>${jmeter.duration}</duration>
+                            </propertiesUser>
+                            <!-- Fail the build when more than 1 % of the samples failed -->
+                            <errorRateThresholdInPercent>1</errorRateThresholdInPercent>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
