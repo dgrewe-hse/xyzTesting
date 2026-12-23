@@ -1,0 +1,21 @@
+{
+  "name": "e2e-testing-shop",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22 || >=24"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "test:e2e:playwright": "playwright test",
+    "test:e2e:cypress": "cypress run --browser chrome",
+    "test:e2e:cypress:open": "cypress open",
+    "test:e2e:cypress:ci": "start-server-and-test dev http://localhost:5173 test:e2e:cypress"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "cypress": "^16.7.0",
+    "start-server-and-test": "^3.0.13"
+  }
+}

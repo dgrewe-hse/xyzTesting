@@ -79,6 +79,10 @@ The C++ implementation is located in the `/CalculatorCpp/` directory. It uses **
 - **Source Files**: `calculator.cpp`, `calculator.h`, `test_calculator.cpp`
 - **Unit Tests**: Implemented using [GoogleTest](https://google.github.io/googletest/).
 
+# UI and End-to-End Tests
+
+`/E2ETestingShop/` is a small web shop with the same end-to-end tests in [Playwright](https://playwright.dev/), [Cypress](https://www.cypress.io/), and [Selenium](https://www.selenium.dev/) (Python and Java). See its [README](./E2ETestingShop/README.md).
+
 # Contact
 
 You found any problem, issue in this repository or you do have an idea or proposal how to improve the content? Be my guest and create an issue in this repository.
