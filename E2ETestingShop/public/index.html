@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus Shop</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+      [role="alert"] { background: #fde8e8; color: #8a1c1c; padding: 0.5rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Campus Shop</h1>
+      <p data-testid="health-status">checking…</p>
+      <p role="alert" data-testid="error-banner" hidden></p>
+
+      <button data-testid="new-order-btn">New order</button>
+      <label>Item <input data-testid="add-item-input"></label>
+      <button data-testid="add-item-btn">Add item</button>
+      <button data-testid="pay-btn">Pay</button>
+
+      <h2>Orders</h2>
+      <ul data-testid="order-list"></ul>
+    </main>
+
+    <script type="module">
+      const byId = (id) => document.querySelector(`[data-testid="${id}"]`);
+      let current = null;
+
+      async function api(path, method = "GET", body) {
+        const res = await fetch("/api/v1" + path, { method, body: body && JSON.stringify(body) });
+        const json = await res.json();
+        showError(res.ok ? "" : json.error);
+        return res.ok ? json : null;
+      }
+
+      function showError(text) {
+        byId("error-banner").textContent = text;
+        byId("error-banner").hidden = !text;
+      }
+
+      async function refresh() {
+        const orders = (await api("/orders")) ?? [];
+        byId("order-list").replaceChildren(...orders.map((order) => {
+          const li = document.createElement("li");
+          li.textContent = `#${order.id} ${order.status} ${order.items.join(", ")}`;
+          return li;
+        }));
+      }
+
+      function onClick(id, action) {
+        byId(id).addEventListener("click", async () => {
+          if (id !== "new-order-btn" && !current) return showError("Create an order first");
+          if (await action()) await refresh();
+        });
+      }
+
+      onClick("new-order-btn", async () => (current = await api("/orders", "POST")));
+      onClick("add-item-btn", () =>
+        api(`/orders/${current.id}/items`, "POST", { name: byId("add-item-input").value }));
+      onClick("pay-btn", () => api(`/orders/${current.id}/pay`, "POST"));
+
+      const health = await api("/health");
+      byId("health-status").textContent = health ? "connected" : "disconnected";
+      await refresh();
+    </script>
+  </body>
+</html>

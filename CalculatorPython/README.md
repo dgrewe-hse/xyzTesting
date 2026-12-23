@@ -1,6 +1,6 @@
 # CalculatorPython
 
-This project implements a simple **Calculator** class that supports basic arithmetic operations like addition, subtraction, multiplication, and division. The operations are designed to handle multiple input values (using `*args`). Unit tests are provided using Python's `unittest` framework.
+This project implements a simple **Calculator** class that supports basic arithmetic operations like addition, subtraction, multiplication, and division. The operations are designed to handle multiple input values (using `*args`). Unit tests are provided using Python's `unittest` framework. `tests/test_calculator_mock.py` shows mock tests with `unittest.mock`: the calculator takes an optional `LoggingService`, and the tests replace it with a mock and verify each logged message (the counterpart of `CalculatorMockitoTest.java`).
 
 ## Features
 

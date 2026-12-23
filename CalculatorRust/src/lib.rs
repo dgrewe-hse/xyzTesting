@@ -26,7 +26,8 @@ pub fn divide(nums: &[f64]) -> f64 {
     if nums.is_empty() {
         return 1.0;
     }
-    if nums.contains(&0.0) {
+    // only the divisors (everything after the first number) must not be zero
+    if nums[1..].contains(&0.0) {
         panic!("Cannot divide a number by 0")
     }
 
@@ -182,6 +183,13 @@ mod tests {
     #[should_panic(expected = "Cannot divide a number by 0")]
     fn divide_by_zero() {
         let _result = divide(&[100.0, 0.0]);
+    }
+
+    #[test]
+    fn divide_zero_by_a_number() {
+        // zero as the dividend is valid: 0 / 5 = 0 (same as Java and Python)
+        let result = divide(&[0.0, 5.0]);
+        assert_eq!(result, 0.0)
     }
 
 }
