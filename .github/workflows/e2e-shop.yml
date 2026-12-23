@@ -1,0 +1,79 @@
+# The E2E example (E2ETestingShop): the same two tests in four variants, headless.
+name: E2E testing (shop)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "E2ETestingShop/**"
+      - ".github/workflows/e2e-shop.yml"
+  pull_request:
+    paths:
+      - "E2ETestingShop/**"
+      - ".github/workflows/e2e-shop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: E2ETestingShop
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:playwright
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-traces
+          path: E2ETestingShop/test-results/
+
+  cypress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npx cypress install
+      - run: npm run test:e2e:cypress:ci
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: cypress-screenshots
+          path: E2ETestingShop/cypress/screenshots/
+
+  selenium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Start the shop and wait until it answers
+        run: |
+          node server.mjs &
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://localhost:5173/api/v1/health
+      - run: pip install -r e2e/selenium/requirements.txt
+      - name: Selenium with Python
+        run: pytest e2e/selenium/ -v
+      - name: Selenium with Java
+        run: mvn -B test -Dtest=OrdersE2E
+        working-directory: E2ETestingShop/selenium-java

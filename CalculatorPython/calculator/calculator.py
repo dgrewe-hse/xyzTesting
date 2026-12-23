@@ -14,11 +14,38 @@
 # version: 1.0
 
 
+from typing import Optional, Protocol
+
+
+class LoggingService(Protocol):
+    """
+    Receives one message per calculation. The calculator depends on this
+    interface, not on a concrete logger, so tests can replace it with a mock.
+    """
+
+    def log(self, message: str) -> None: ...
+
+
 class Calculator:
     """
     A simple calculator that supports basic arithmetic operations like
     addition, subtraction, multiplication, and division.
+
+    An optional LoggingService receives one message per operation, in the same
+    format as the Java version (e.g. "Adding numbers: 1.0, 2.0 = 3.0").
     """
+
+    def __init__(self, logging_service: Optional[LoggingService] = None):
+        self._logging_service = logging_service
+
+    def _log(self, message):
+        if self._logging_service is not None:
+            self._logging_service.log(message)
+
+    def _log_result(self, verb, numbers, result):
+        values = ", ".join(str(float(n)) for n in numbers)
+        self._log(f"{verb} numbers: {values} = {float(result)}")
+        return result
 
     def add(self, *numbers):
         """
@@ -27,7 +54,7 @@ class Calculator:
         :param numbers: A variable number of arguments representing the numbers to be added.
         :return: The sum of the provided numbers. Returns 0 if no numbers are provided.
         """
-        return sum(numbers)
+        return self._log_result("Adding", numbers, sum(numbers))
 
     def subtract(self, *numbers):
         """
@@ -38,8 +65,8 @@ class Calculator:
         :return: The result of subtracting the numbers in sequence.
         """
         if len(numbers) == 0:
-            return 0.0
-        return numbers[0] - sum(numbers[1:])
+            return self._log_result("Subtracting", numbers, 0.0)
+        return self._log_result("Subtracting", numbers, numbers[0] - sum(numbers[1:]))
 
     def multiply(self, *numbers):
         """
@@ -51,7 +78,7 @@ class Calculator:
         result = 1.0
         for num in numbers:
             result *= num
-        return result
+        return self._log_result("Multiplying", numbers, result)
 
     def divide(self, *numbers):
         """
@@ -63,10 +90,11 @@ class Calculator:
         :raises ZeroDivisionError: If division by zero is attempted.
         """
         if len(numbers) == 0:
-            return 1.0
+            return self._log_result("Dividing", numbers, 1.0)
         result = numbers[0]
         for num in numbers[1:]:
             if num == 0:
+                self._log("Attempted division by zero.")
                 raise ZeroDivisionError("Cannot divide by zero")
             result /= num
-        return result
+        return self._log_result("Dividing", numbers, result)
