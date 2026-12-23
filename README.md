@@ -31,7 +31,7 @@ The following table provides an overview of the implementations in each language
 | Language  | Source Directory     | Supported Tests               | Unit Testing Library                                                         |
 |-----------|----------------------|-------------------------------|------------------------------------------------------------------------------|
 | Java      | `/CalculatorJava/`   | Unit tests (incl. Mock Tests) | [JUnit 5](https://junit.org/junit5/) | [Mockito](https://site.mockito.org/)  |
-| Python    | `/CalculatorPython/` | Unit tests (excl. Mock Tests) | [unittest](https://docs.python.org/3/library/unittest.html)                  |
+| Python    | `/CalculatorPython/` | Unit tests (incl. Mock Tests) | [unittest](https://docs.python.org/3/library/unittest.html)                  |
 | C         | `/CalculatorC/`      | Unit tests (incl. Mock Tests) | [CUnit](http://cunit.sourceforge.net/)                                       |
 | C++       | `/CalculatorCpp/`    | Unit tests (incl. Mock Tests) | [GoogleTest](https://google.github.io/googletest/)                           |
 | Java      | `/LoadTestingJava/`  | API, performance, load and stress tests | [Gatling](https://gatling.io/) · [Apache JMeter](https://jmeter.apache.org/) · [JUnit](https://junit.org/) |

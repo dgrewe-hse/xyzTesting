@@ -9,4 +9,6 @@
 # ANY WARRANTY; See the GNU General Public License version 3 for more
 # details (a copy is included in the LICENSE file that
 # accompanied this code).
-from .calculator import Calculator  # Exposing the Calculator class
+from .calculator import Calculator, LoggingService  # public API of the package
+
+__all__ = ["Calculator", "LoggingService"]
